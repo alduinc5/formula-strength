@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>Таймер EMOM • Формула силы</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--yellow:#ffdb27;--bg:#0e0f11;--surface:#191a1e;--tile:#24252a;--line:#34353b;--muted:#a9abb4;--white:#f6f6f8;--radius:21px}
+body{margin:0;background:var(--bg);color:var(--white);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer;touch-action:manipulation}
+button{border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;transition:background .15s,transform .15s,color .15s}
+button:active:not(:disabled){transform:scale(.975)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.scroll:focus-visible{outline:2px solid white;outline-offset:1px}
+svg{display:block;flex-shrink:0}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h2{font-size:23px;letter-spacing:-.7px;line-height:1.2}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1040px,93%);margin:auto}
+header{border-bottom:1px solid #28292e}
+nav,.row,.between,.brand{display:flex;align-items:center;gap:10px}
+nav,.between{justify-content:space-between}
+nav{height:78px}
+.brand{font-family:Arial,sans-serif;font-style:italic;font-weight:1000;font-size:23px;line-height:1;letter-spacing:-1px}
+.brand span,.yellow{color:var(--yellow)}
+.brand svg{height:28px;width:43px}
+.icon,.soft,.step button{border:1px solid var(--line);border-radius:11px;background:#1f2024;padding:0;min-height:42px}
+.icon{width:42px;flex-shrink:0}
+.soft{padding:9px 15px;font-size:14px}
+main{padding:28px 0 42px}
+.panel{background:var(--surface);border:1px solid #2d2e33;border-radius:var(--radius);overflow:hidden}
+.trainer{display:grid;grid-template-columns:47% 53%}
+.dial{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:29px 10%;background:radial-gradient(ellipse at 50% 20%,#2a2922 0%,transparent 66%),linear-gradient(130deg,#1d1e21,#16171a);isolation:isolate;border-right:1px solid #303136}
+.dial:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(118deg,transparent 0 52px,#ffffff03 52px 83px);mask-image:linear-gradient(130deg,black,transparent 53%,black)}
+.ring{position:relative;width:min(100%,324px);aspect-ratio:1;display:grid;place-items:center}
+.ring svg{width:100%;height:100%;position:absolute;inset:0}
+.track,.arc{fill:none;stroke-width:9;stroke:#393a3d}
+.arc{stroke:var(--yellow);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+#ticks{stroke:#626367;stroke-width:1.6}
+.digits{text-align:center;z-index:1;display:grid;justify-items:center;gap:5px;width:100%;container-type:inline-size}
+#clock{font-family:"Arial",sans-serif;font-weight:700;font-size:26cqw;letter-spacing:-.065em;line-height:1.15;font-variant-numeric:tabular-nums;padding-right:.05em}
+#state{display:flex;align-items:center;justify-content:center;gap:7px;font-size:4cqw;font-weight:750;color:var(--yellow);text-transform:uppercase;letter-spacing:.13em}
+#state:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#round{font-size:4.7cqw;font-weight:500;color:#b9bbc2}
+#round b{color:#fff;font-size:1.08em}
+.prog{width:100%;max-width:350px;margin-top:24px;color:var(--muted);font-size:14px}
+.prog b{color:white;font-weight:650;font-variant-numeric:tabular-nums}
+#segments{display:flex;gap:4px;margin-top:11px;height:6px}
+#segments i{flex:1;background:#393b40;border-radius:4px;overflow:hidden}
+#segments i:before{content:"";display:block;width:var(--part,0%);height:100%;background:var(--yellow)}
+.settings{padding:30px 36px;display:grid;align-content:center;gap:20px;min-width:0}
+.label{display:block;font-weight:650;font-size:15px;margin-bottom:10px}
+.options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.exercise{grid-template-columns:1fr 1fr}
+.choice{padding:11px 6px;border:1px solid var(--line);background:#222328;border-radius:12px;min-height:45px;font-size:15px;font-variant-numeric:tabular-nums}
+.exercise button{justify-content:start;padding:9px 12px;gap:10px;min-height:58px}
+.pose{height:35px;width:38px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;color:#c0c1c8}
+.choice[aria-pressed=true]{border-color:var(--yellow);color:var(--yellow);background:#302d1e}
+.choice[aria-pressed=true] .pose{color:var(--yellow)}
+.step{display:flex;align-items:center;background:#101114;border-radius:12px;border:1px solid var(--line);padding:4px}
+.step button{width:42px;min-height:38px;background:#2c2d32;border:0;border-radius:9px}
+.step input{flex:1;background:none;text-align:center;font-size:21px;font-weight:700;appearance:textfield;border:0;width:100%;border-radius:5px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+.action{min-height:54px;width:100%;background:var(--yellow);color:#161511;font-weight:750;letter-spacing:-.25px;font-size:17px;border-radius:12px;padding:12px}
+.action svg{width:21px;height:21px}
+@media(hover:hover){.choice:hover,.icon:hover,.soft:hover,.step button:hover,.cell:hover{background:#323338}.action:hover{background:#ffe666}}
+#active h2{font-size:26px}
+#active{gap:17px}
+#active .row>*{flex:1}
+#active .soft{min-height:46px}
+.desc,.muted{color:var(--muted);font-size:14px}
+.desc{margin-top:5px}
+#stat{display:grid;grid-template-columns:1fr 1fr;text-align:center;background:#101114;border-radius:14px;padding:14px 0}
+#stat div+div{border-left:1px solid var(--line)}
+#stat strong{display:block;font-size:26px}
+#stat span{color:var(--muted);font-size:13px}
+#mark.done{background:#30362a;color:#c8f19a}
+#notice{color:#ffcb83;margin:0 0 16px}
+#journal{margin-top:30px}
+#journal h2{display:flex;align-items:center;gap:10px}
+#journal h2 svg{color:var(--yellow);width:24px;height:24px}
+#journal .bar{margin-bottom:16px;flex-wrap:wrap}
+.monthBox{display:flex;align-items:center;gap:4px}
+.monthBox button{height:36px;width:34px;background:transparent}
+#month{min-width:119px;text-align:center;font-weight:600;font-size:15px}
+.scroll{overflow:auto;max-height:340px;overscroll-behavior:contain;scrollbar-color:#55565d #1c1d21;scrollbar-width:thin}
+table{width:100%;border-spacing:0;table-layout:fixed;text-align:center;font-size:14px}
+th,td{padding:0;border-bottom:1px solid #303136}
+tr:last-child td,tr:last-child th{border-bottom:none}
+thead th{position:sticky;top:0;z-index:2;background:#24252a;color:#cdced3;height:46px;font-weight:600}
+thead th:first-child{width:17%}
+tbody th,thead th:first-child{text-align:left;padding-left:22px}
+tbody th{font-weight:600;white-space:nowrap}
+.day{font-size:16px;font-variant-numeric:tabular-nums}
+.weekday{color:#999ba4;font-weight:400;margin-left:8px}
+.today{background:#ffdf2406}
+.today th,.today .weekday{color:var(--yellow)}
+.cell{display:flex;width:100%;min-height:55px;flex-direction:column;gap:1px;padding:6px 1px;color:#666871;font-weight:400}
+.cell b{color:var(--white);font-size:15px}
+.cell small{color:var(--muted)}
+.cell.current b{color:var(--yellow)}
+thead .selected{color:var(--yellow)}
+td+td,th+td,thead th+th{border-left:1px solid #ffffff08}
+.tip{font-size:13px;color:var(--muted);margin:12px 0;display:flex;align-items:center;gap:8px}
+.tip svg{width:16px;height:16px}
+footer{color:#9597a0;font-size:13px;margin-top:23px;display:flex;align-items:center;gap:7px}
+footer button{padding:4px;color:#ccc}
+dialog{background:var(--surface);border:1px solid #3c3d43;border-radius:20px;color:var(--white);padding:22px;width:min(94vw,470px);max-height:90dvh;overflow:auto;box-shadow:0 25px 100px #0009}
+dialog::backdrop{background:#040405c9}
+dialog h2{font-size:21px}
+dialog h3{font-size:16px}
+dialog .between{margin-bottom:16px}
+dialog p{margin:9px 0 16px;color:#cacbd2;font-size:14px}
+dialog label{font-size:14px;display:block;font-weight:600}
+dialog input,dialog select,textarea{display:block;border:1px solid #3c3d43;background:#111215;border-radius:9px;margin:6px 0 14px;width:100%;padding:11px;font-size:16px}
+dialog .action{margin-top:10px;min-height:46px;font-size:16px}
+dialog .soft{width:100%;margin-top:9px}
+#body .entry{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere}
+#body .entry p{margin:5px 0}
+.danger{color:#ffaba4}
+.sets{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:10px 0}
+.sets label{font-weight:400;color:#bbb;text-align:center;font-size:12px}
+.sets input{text-align:center;margin:3px 0;padding:9px;color:white}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--yellow);color:#171717;padding:12px 18px;font-weight:650;border-radius:13px;max-width:95%;width:max-content;text-align:center;z-index:5}
+@media(max-width:940px){.settings{padding:24px 20px}.trainer{grid-template-columns:43% 57%}.dial{padding:23px 7%}.exercise button{font-size:14px;padding:8px;gap:6px}.wrap{width:95%}.pose{width:30px}.choice{font-size:14px}.bar .row{gap:5px}}
+@media(max-width:760px){
+ .wrap{width:min(94%,520px)}nav{height:61px}.brand{font-size:18px;gap:5px}.brand svg{width:32px}.icon{width:36px;min-height:36px;border-radius:10px}.row{gap:6px}
+ main{padding-top:14px}.trainer{display:block}.dial{border-right:none;border-bottom:1px solid #303136;padding:14px 20px 17px}.ring{width:clamp(182px,27svh,238px)}.prog{margin-top:11px;font-size:13px;max-width:none}#segments{margin-top:7px;height:5px;gap:3px}
+ .settings{padding:17px;gap:15px}.choice{min-height:42px;padding:7px 2px}.exercise button{min-height:49px;font-size:clamp(12px,3.55vw,15px);padding:7px 6px;gap:5px;justify-content:center}.pose{width:29px;height:30px}.label{margin-bottom:7px;font-size:14px}.options{gap:6px}.step input{font-size:19px}.step button{min-height:35px}.action{min-height:49px;font-size:16px}
+ #journal{margin-top:22px}.bar h2{width:100%;font-size:20px}.bar>.row{width:100%;justify-content:space-between}.bar .soft{min-height:36px;padding:6px 10px}.monthBox{gap:0}#month{min-width:106px;font-size:14px}
+ #journal .bar{gap:14px;margin-bottom:10px}.scroll{max-height:302px}.panel{border-radius:16px}
+ table{font-size:12px}thead th:first-child{width:14%}thead th{font-size:clamp(10px,2.85vw,13px);line-height:1.15;height:42px;padding:0 1px}tbody th,thead th:first-child{text-align:center;padding-left:0}.day{font-size:14px}.weekday{display:block;font-size:11px;margin:0}.cell{min-height:53px}.cell b{font-size:13px}.cell small{font-size:11px}.tip{font-size:12px}footer{flex-wrap:wrap}.bar .row{gap:0}
+}
+@media(max-width:365px){.settings{padding:13px}.exercise button{gap:3px}.pose{width:23px}.brand{font-size:16px}.brand svg{width:25px}nav .row{gap:4px}.choice{font-size:12px}#segments{gap:2px}}
+
+:root{--yellow:#ffda24;--muted:#adafb9;--green:#bded99}
+body{min-height:100vh;background:radial-gradient(ellipse at 42% 0%,#1d1e20 0,transparent 58%),#0e0f11}
+header{background:#101113}
+nav{height:68px}
+.wrap{max-width:1000px}
+main{padding:clamp(16px,4vh,42px) 0 calc(110px + env(safe-area-inset-bottom))}
+#setup{padding:25px 29px;gap:15px}
+.trainer{grid-template-columns:45% 55%}
+.dial{padding:24px 7%;gap:22px;background:radial-gradient(ellipse at 42% 37%,#333022 0%,transparent 65%),linear-gradient(130deg,#1b1c20,#131417)}
+.dial:before{background:repeating-linear-gradient(118deg,transparent 0 58px,#ffffff03 58px 98px)}
+.digits{gap:4px}
+#clock{font-size:26cqw}
+#state{font-size:3.85cqw}
+#round{font-size:4.7cqw}
+#ticks{stroke:#777464}
+.arc{stroke-width:10}
+.ring{width:min(97%,328px)}
+.label{font-size:14px;margin-bottom:7px}
+#setup .choice{padding:8px 2px;font-size:14px;min-height:42px;border-radius:10px;gap:4px}
+#setup .exercise button{justify-content:flex-start;padding:8px 12px;gap:9px;min-height:52px;font-size:15px}
+.pose{width:34px;height:31px}
+#intervals{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#durations{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.options .ico{width:17px}
+#mode{grid-template-columns:1fr 1fr}
+#mode .choice{gap:7px}
+#explain{margin-top:5px;font-size:13px;color:#b9bbc4;min-height:1.4em}
+#target input{font-size:19px}
+#target button{min-height:35px}
+#setup .action{min-height:51px}
+#preview{width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+#preview>div+div{border-left:1px solid #ffffff20}
+#preview b{display:block;font:700 23px/1.2 Arial,sans-serif;letter-spacing:-.04em}
+#preview span,.mini{font-size:13px;color:var(--muted)}
+#last{border:1px solid #ffffff13;border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:12px;background:#ffffff05;width:100%;font-size:14px;line-height:1.55}
+#last>.ico{color:var(--yellow);width:23px;height:23px}
+#last strong{display:block}
+#tabs{position:fixed;inset:auto 0 0;background:#141518f7;border-top:1px solid #303136;z-index:4;padding:0 10px env(safe-area-inset-bottom);backdrop-filter:blur(16px)}
+#tabs>div{display:grid;grid-template-columns:repeat(3,1fr);max-width:640px;margin:auto}
+#tabs button{color:#aaadb6;min-height:68px;position:relative;font-size:15px;gap:9px}
+#tabs button[aria-current]{color:var(--yellow)}
+#tabs button[aria-current]:before{content:'';position:absolute;top:-1px;height:3px;background:var(--yellow);width:60%;border-radius:0 0 4px 4px}
+#tabs .ico{width:23px;height:23px}
+#journal{margin-top:0}
+.scroll{max-height:clamp(240px,55dvh,670px);scroll-padding-top:47px}
+#toast{bottom:calc(86px + env(safe-area-inset-bottom));pointer-events:none}
+#progress{display:grid;gap:19px}
+#progress .exercise{grid-template-columns:repeat(4,1fr)}
+#progress .choice{justify-content:center}
+#progress .bar{flex-wrap:wrap}
+#periods{display:flex;gap:4px}
+#periods button{min-height:39px;font-size:13px;padding:8px 14px}
+#summaryCards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#summaryCards>div{padding:18px 22px}
+#summaryCards b{font:700 32px Arial;letter-spacing:-1px;display:block;margin-top:5px}
+#plot{padding:22px}
+#plot h3,#record h3{font-size:17px}
+#chart{display:block;width:100%;height:auto;max-height:315px;margin:12px 0}
+#record{padding:18px 22px;display:flex;align-items:center;gap:14px}
+#record>.ico{color:var(--yellow);width:29px;height:29px}
+#recent{display:grid;gap:9px}
+#recent button{width:100%;padding:12px 15px;text-align:left;justify-content:space-between;font-size:14px}
+#recent small{display:block;color:var(--muted);font-weight:400}
+#recent b{color:var(--yellow)}
+#plot .empty{text-align:center;padding:35px 2px}
+#plot .empty svg{margin:0 auto 15px;width:45px;height:45px;color:var(--yellow)}
+#plot .empty p{margin:6px auto 0}
+.running main{padding-block:clamp(12px,4vh,48px)}
+.running .dial{gap:10px}
+.running .ring{width:min(100%,395px)}
+.running .trainer{display:block}
+.running .digits #clock{font-size:28cqw}
+.running #round{font-size:5.4cqw}
+#segments{gap:2px}
+#mark{min-height:54px}
+#skip{width:100%;color:#e5e6eb;min-height:42px}
+#active{gap:14px;padding:30px}
+#active .step button{min-height:47px;width:55px}
+#active .step input{font-size:29px}
+#active .row{margin-top:4px}
+#active .desc{font-size:14px}
+#active h2{display:flex;align-items:center;gap:10px}
+#active h2 .pose{color:var(--yellow)}
+#finish{color:#ffc4b7}
+.autoInfo{font-size:14px;min-height:42px;text-align:center;color:#ffdd4b;display:flex;align-items:center;justify-content:center}
+#result{font-weight:700;font-size:20px;margin-block:12px}
+#comparison{background:#25262b;border-radius:10px;padding:10px 12px;color:#dbdde6;font-size:14px}
+#comparison .gain{color:var(--green)}
+#comparison strong{display:flex;align-items:center;gap:7px;color:var(--yellow);margin-top:6px}
+.sets{grid-template-columns:repeat(5,minmax(0,1fr));max-height:32dvh;overflow:auto;padding:3px}
+.sets input{padding:9px 0;min-width:0}
+.sets input:placeholder-shown{border-style:dashed}
+dialog{max-width:94vw;padding:20px}
+dialog input,dialog label,.sets>*{min-width:0}
+dialog .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog .entry .row>*{flex:1}
+dialog textarea{resize:vertical}
+@media(min-width:761px) and (max-width:940px){
+ #setup{padding:20px 14px}#setup .exercise button{font-size:14px;padding:7px;gap:5px}
+ .dial{padding:18px 5%}#active{padding:19px}.trainer{grid-template-columns:42% 58%}
+ #progress .choice{font-size:13px;padding-inline:5px}
+}
+@media(max-width:760px){
+ nav{height:57px}.wrap{width:min(94%,510px)}
+ main{padding-top:12px;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+ .brand{font-size:clamp(15px,4.5vw,19px)}.brand svg{width:7vw;max-width:33px}
+ nav .row{gap:5px}nav .icon{min-height:34px;width:34px}.ico{height:18px;width:18px}
+ .dial{padding:13px 15px 11px;gap:7px}
+ body:not(.running) .dial{display:grid;grid-template-columns:42% 58%;align-items:center;gap:0}
+ body:not(.running) .ring{width:min(98%,159px);grid-row:1/3;align-self:center}
+ body:not(.running) .digits{gap:2px}
+ body:not(.running) #state{font-size:6.5cqw;letter-spacing:.04em}
+ body:not(.running) #state:before{display:none}
+ body:not(.running) #round{font-size:7.4cqw}
+ body:not(.running) #clock{font-size:27cqw}
+ #preview{align-self:end;margin-bottom:8px}
+ #preview b{font-size:clamp(16px,4.6vw,22px)}
+ #preview span{font-size:11px}
+ #last{align-self:start;padding:7px 8px;gap:4px;font-size:12px;line-height:1.35}
+ #last .mini{font-size:11px}#last>.ico{display:none}
+ #setup{padding:14px;gap:12px}
+ #setup .choice{font-size:clamp(12px,3.55vw,15px);padding:4px 0;min-height:41px;border-radius:9px}
+ #setup .exercise button,.exercise button{justify-content:center;font-size:clamp(12px,3.6vw,15px);gap:5px;padding:6px 3px;min-height:44px}
+ #intervals,#durations{gap:4px}
+ .pose{width:27px;height:28px}
+ #explain{font-size:12px}
+ .label{margin-bottom:5px;font-size:13px}
+ #tabs button{font-size:12px;gap:3px;flex-direction:column;min-height:64px}
+ #tabs .ico{width:22px;height:22px}
+ #active{padding:14px;gap:9px}
+ #active h2{font-size:21px}
+ #active .desc{margin-top:2px;font-size:13px}
+ #active .step button{min-height:41px}
+ #active .step input{font-size:25px}
+ #stat{padding:6px 0}#stat strong{font-size:22px}#stat span{font-size:12px}
+ #mark{min-height:45px}#active .soft{min-height:41px}#active .row{margin-top:0}
+ .autoInfo{min-height:26px;font-size:13px}
+ .running main{padding:8px 0 18px}
+ .running .dial{padding:8px 16px 12px;gap:4px}
+ .running .ring{width:clamp(180px,calc(100svh - 485px),min(77vw,347px))}
+ .running .prog{margin-top:2px;max-width:none}
+ #progress{gap:14px}#progress .exercise{grid-template-columns:1fr 1fr}
+ #periods button{font-size:12px;padding:6px 9px}
+ #progress h2,#journal h2{font-size:20px}
+ #summaryCards{gap:5px}#summaryCards>div{padding:11px 6px;text-align:center}
+ #summaryCards b{font-size:23px}#summaryCards span{font-size:12px}
+ #plot,#record{padding:14px}#recent button{font-size:13px}
+ #progress .bar{gap:9px}.scroll{max-height:52svh}
+ dialog input[type=date]{appearance:none;min-height:44px}
+}
+@media(max-width:360px){
+ .wrap{width:96%}nav .icon{width:31px;min-height:32px}.brand{font-size:14px}#setup{padding:10px}
+ #setup .exercise button{gap:2px}.pose{width:22px}
+ #intervals{gap:2px}#intervals .choice{font-size:11.5px}
+ #preview span{font-size:10px}#last{font-size:11px;padding:5px}#last .mini{font-size:10px}
+ .sets{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #active{padding:10px}
+}
+
+@media(min-width:761px) and (max-height:820px){
+ nav{height:56px}main{padding-top:14px;padding-bottom:80px}
+ #tabs button{min-height:54px}
+ #setup{padding:16px 21px;gap:10px}
+ #setup .label{margin-bottom:5px}
+ #setup .exercise button{min-height:43px;padding-block:4px}
+ #setup .choice{min-height:38px;padding-block:5px}
+ #setup .action{min-height:46px;padding:8px}
+ .dial{gap:15px;padding-block:16px}
+ .ring{width:min(90%,296px)}
+}
+@media(min-width:761px) and (max-height:700px){
+ #setup{padding-block:12px;gap:7px}.ring{width:min(89%,260px)}
+ #setup .exercise{gap:5px}
+ main{padding-top:9px}
+}
+@media(max-width:760px){
+ nav .brand{font-size:clamp(13px,4vw,18px);white-space:nowrap;letter-spacing:-.7px}
+ nav .row{gap:3px}
+ #setup{gap:11px}
+ #preview b{white-space:nowrap}
+ #intervals button:last-child{font-size:clamp(10px,3vw,14px)}
+}
+@media(max-width:760px) and (max-height:770px){
+ #setup{padding-block:10px;gap:8px}
+ #setup .choice{min-height:37px}
+ #setup .exercise button{min-height:38px;padding-block:4px}
+ #setup .action{min-height:45px;padding:8px}
+ body:not(.running) .dial{padding-block:8px}
+ body:not(.running) .ring{width:min(98%,116px)}
+ #tabs button{min-height:56px}
+ #active{gap:7px;padding-block:9px}
+ #active .step button{min-height:36px}
+ .running .dial{padding-block:5px}
+ .running .ring{width:clamp(163px,calc(100svh - 478px),min(77vw,347px))}
+}
+@media(max-width:340px){nav .brand svg{display:none}nav .brand{font-size:14px}nav .row{gap:4px}}
+@media(max-width:760px) and (max-height:700px){
+ body:not(.running) .dial{display:block;padding:9px 10px}
+ body:not(.running) .ring{display:none}
+ #preview{margin-bottom:5px}
+ #last{display:block;padding:4px;text-align:center;border:none;background:none}
+ #last strong{display:inline;margin-right:5px}#last .mini{display:inline;margin-right:5px}
+ #last .mini:last-child:not(:only-child){font-size:11px}
+ #setup{gap:7px;padding-top:7px}
+ #setup .label{margin-bottom:4px}#setup .choice{min-height:36px}
+ #explain{font-size:11px}
+ main{padding-top:7px}
+}
+@media(max-width:760px) and (max-height:820px){
+ #setup .action{min-height:44px;padding:8px}
+ #setup{gap:9px}
+}
+@media(max-width:760px){.cell b{font-size:clamp(11px,3vw,13px)}}
+@media(max-width:760px) and (max-height:700px){
+ #setup>div:has(#target){display:flex;align-items:center;gap:8px;justify-content:space-between}
+ #target{width:53%;padding:2px}
+ #target button{width:36px}
+ #setup label[for=goal]{max-width:45%;margin:0}
+ #setup{gap:6px;padding-block:7px}
+ body:not(.running) .dial{padding:7px 8px}
+ #last .mini:last-child{display:none}
+ #last strong{margin-inline:4px}
+ #last{padding:1px 0}
+ .brand{gap:4px}
+ nav{height:46px}
+ #tabs button{min-height:48px;gap:1px}
+ #tabs .ico{width:19px;height:19px}
+ #setup .exercise button{min-height:34px;padding-block:2px}
+ #preview{margin-bottom:2px}
+ #explain{margin-top:3px}
+ #setup .action{padding:6px;min-height:41px}
+}
+
+/* Time selectors and the single-column workout view */
+#setup #intervals,#setup #durations{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#setup #intervals .choice,#setup #durations .choice{font-size:15px;min-height:44px;font-variant-numeric:tabular-nums}
+#setup .custom-time .ico{width:15px;height:15px}
+#setup button.custom-time{gap:3px}
+.running .trainer{display:block;width:min(100%,560px);margin-inline:auto}
+.running .dial{border-right:0;border-bottom:1px solid #303136}
+.running .prog{max-width:none}
+.running .ring{max-width:100%}
+.running #active>div:has(>#repLabel[hidden]){display:none}
+.running .wrap{padding-top:0}
+.running main.wrap{padding:10px 0 18px}
+.running #active .step button{min-width:48px}
+.running #active .step input{font-variant-numeric:tabular-nums}
+@media(min-width:761px){
+ .running .trainer{width:min(100%,630px)}
+ .running .dial{padding:10px 26px 14px;gap:4px}
+ .running .prog{margin-top:0}
+ .running .ring{width:clamp(210px,calc(var(--usableH,100svh) - 425px),385px)}
+ .running #active{display:grid;grid-template-columns:1fr 1fr;padding:16px 24px;gap:12px 18px;align-items:center}
+ .running #stat{padding:6px 0}
+ .running #active h2{font-size:23px}
+ .running #active .desc{font-size:13px}
+ .running #active .step button{min-height:42px}
+ .running #active .label{margin-bottom:4px}
+ .running #skip{grid-column:1/3;min-height:43px}
+ .running #active .row{grid-column:1/3;margin-top:0}
+ .running #autoInfo{background:#ffda2409;border:1px solid #ffda2424;border-radius:12px;padding:12px 8px;align-self:end;min-height:52px}
+ .running #mark{align-self:end}
+ .running #autoInfo:only-child,.running #active:has(#skip[hidden]) #autoInfo{grid-column:1/3}
+ .running #segments{margin-top:6px}
+}
+@media(min-width:761px) and (max-height:750px){
+ .running .dial{padding-block:6px 9px}
+ .running #active{gap:8px 14px;padding-block:10px}
+ .running #active .soft{min-height:40px;padding-block:7px}
+ .running #stat strong{font-size:22px}
+ .running #stat{padding:3px 0}
+ .running .ring{width:clamp(172px,calc(var(--usableH,100svh) - 386px),340px)}
+}
+@media(max-width:760px){
+ .running .ring{width:clamp(172px,calc(var(--usableH,100svh) - 503px),min(77vw,347px))}
+ .running main.wrap{padding-block:7px 10px}
+ #setup #intervals,#setup #durations{gap:6px}
+ #setup #intervals .choice,#setup #durations .choice{font-size:14px;min-height:42px}
+}
+@media(max-width:760px) and (max-height:770px){
+ #setup #intervals .choice,#setup #durations .choice{min-height:38px}
+ .running .ring{width:clamp(155px,calc(var(--usableH,100svh) - 468px),min(77vw,315px))}
+}
+@media(max-width:360px){
+ #setup #intervals .choice,#setup #durations .choice{font-size:13px}
+}
+@media(max-width:760px) and (max-height:639px){
+ .running header .brand{font-size:14px}
+ .running .dial{padding-block:3px 6px}
+ .running #active{padding:8px 10px;gap:5px}
+ .running #active .desc{font-size:12px}
+ .running #active h2{font-size:18px}
+ .running #active h2 svg{height:22px}
+ .running #active #stat{padding:3px}
+ .running #active #stat span{font-size:11px}
+ .running #active .row{gap:6px}
+ .running #active .soft{padding:5px 7px;min-height:38px}
+ .running #active .step input{font-size:22px}
+ .running #active #mark{min-height:40px;padding-block:7px}
+ .running #active .autoInfo{min-height:19px}
+ .running .ring{width:clamp(144px,calc(var(--usableH,100svh) - 413px),215px)}
+}
+
+:root{--topGap:0px;--bottomGap:0px;--leftGap:0px;--rightGap:0px}
+html.inTG{--usableH:calc(var(--tg-viewport-stable-height,100svh) - var(--topGap) - var(--bottomGap));background:#0e0f11}
+html.inTG body{min-height:var(--tg-viewport-stable-height,100svh);padding:var(--topGap) var(--rightGap) var(--bottomGap) var(--leftGap)}
+html.inTG #tabs{padding-bottom:var(--bottomGap);padding-left:max(10px,var(--leftGap));padding-right:max(10px,var(--rightGap))}
+html.inTG body:not(.running) main{padding-bottom:100px}
+html.inTG dialog{max-height:calc(var(--usableH) - 24px);top:var(--topGap);bottom:var(--bottomGap)}
+html.inTG button{-webkit-tap-highlight-color:transparent}
+html.inTG #toast{bottom:calc(80px + var(--bottomGap))}
+#syncNow{font-size:13px;color:var(--yellow);padding:6px;min-height:36px}
+#backup{position:relative}
+#backup[data-sync]::after{content:'';position:absolute;bottom:2px;right:2px;border-radius:20px;width:7px;height:7px;border:2px solid #1f2024;background:#b8e595}
+#backup[data-sync=waiting]::after{background:var(--yellow)}
+#backup[data-sync=offline]::after{background:#ff935c}
+#tgError{margin:12px auto;width:min(94%,600px);font-size:13px;color:#ffcb83}
+#tgError button{color:var(--yellow);padding:4px 8px}
+#tgWait{height:60vh;display:grid;place-items:center;font-size:15px;color:var(--yellow)}
+body.loading main,body.loading #tabs{display:none}
+body.loading header{pointer-events:none}
+body:not(.running) #tgError{margin:12px auto 0}
+body.running #tgError{margin:12px auto 8px}
+#tgError{min-height:25px;text-align:center}
+#backup[data-sync=offline]{border-color:#ff935c}
+#syncDetail{font-size:14px;color:#edeef1}
+@media(max-width:760px){html.inTG .wrap{width:min(95%,505px)}html.inTG input,html.inTG select,html.inTG textarea{font-size:max(16px,1em)}}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+</head>
+<body class="loading">
+<div id="tgWait" role="status">Открываю таймер…</div>
+<header><nav class="wrap"><h1 class="brand"><svg viewBox="0 0 46 30" aria-hidden="true"><path fill="#ffdb27" d="M0 29 12 1h9L9 29zm13 0L25 1h9L22 29zm13 0L38 1h8L35 29z"/></svg><div>ФОРМУЛА <span>СИЛЫ</span></div></h1>
+<div class="row"><button id="sound" class="icon"></button><button class="icon" id="vibration" hidden></button><button id="backup" class="icon" title="Резервная копия" aria-label="Резервная копия" data-icon="save"></button><button id="help" class="icon" title="Как пользоваться" aria-label="Как пользоваться" data-icon="help"></button></div></nav></header>
+<main class="wrap">
+<p id="notice" role="alert" hidden></p>
+<section class="panel trainer" aria-label="Интервальный таймер">
+<div class="dial">
+ <div class="ring"><svg viewBox="0 0 320 320" aria-hidden="true"><circle class="track" cx="160" cy="160" r="152"/><circle class="arc" id="arc" pathLength="1" stroke-dasharray="1" cx="160" cy="160" r="152"/><path id="ticks"/></svg>
+ <div class="digits"><div id="state">Готов к старту</div><div id="clock" role="timer">01:00</div><div id="round"></div></div></div>
+ 
+<div id="preview"></div>
+<div id="last"></div>
+<div class="prog" hidden><div class="between"><span>Время тренировки</span><span><b id="elapsed">00:00</b> / <span id="limit"></span></span></div><div id="segments"></div></div>
+</div>
+<div class="settings" id="setup">
+ <div><span class="label">Упражнение</span><div class="options exercise" id="exercises" role="group" aria-label="Упражнение"></div></div>
+ <div><span class="label">Интервал</span><div class="options" id="intervals" role="group" aria-label="Интервал"></div></div>
+ <div><span class="label">Длительность, мин</span><div class="options" id="durations" role="group" aria-label="Длительность"></div></div>
+ <div><label class="label" for="goal">Повторений за подход</label><div class="step" id="target"></div></div>
+ <div><span class="label">Запись подходов</span><div class="options" id="mode" role="group" aria-label="Запись подходов"></div><p id="explain"></p></div>
+ <button class="action" id="start" data-icon="play">Начать тренировку</button>
+</div>
+<div class="settings" id="active" hidden>
+ <div><h2 id="movement"></h2><p class="desc" id="plan"></p></div>
+ <div id="stat"><div><strong id="count">0</strong><span>Подходов</span></div><div><strong id="total">0</strong><span>Повторений</span></div></div>
+ <div><label class="label" for="actual" id="repLabel">Повторы в подходе</label><div class="step" id="doneStep"></div></div>
+ <div class="autoInfo" id="autoInfo"></div>
+ <button class="action" id="mark"></button>
+ <button class="soft" id="skip"></button>
+ <div class="row"><button class="soft" id="pause"></button><button class="soft" id="finish" data-icon="stop">Завершить</button></div>
+</div>
+</section>
+<section id="progress" hidden>
+ <div class="between bar"><h2>Прогресс</h2><div id="periods"></div></div>
+ <div id="chartEx" class="options exercise" role="group" aria-label="Упражнение на графике"></div>
+ <div id="summaryCards"></div>
+ <div class="panel" id="plot"></div>
+ <div class="panel" id="record"></div>
+ <div id="recent"></div>
+</section>
+<section id="journal">
+<div class="between bar"><h2><span data-icon="book"></span>Журнал тренировок</h2>
+<div class="row"><div class="monthBox"><button id="prev" class="icon" data-icon="left" aria-label="Предыдущий месяц"></button><span id="month"></span><button class="icon" id="next" data-icon="right" aria-label="Следующий месяц"></button></div><button id="add" class="soft" data-icon="plus">Добавить</button></div></div>
+<div class="panel"><div class="scroll" tabindex="0" role="region" aria-label="История по дням, прокрутите для просмотра"><table><thead id="heading"></thead><tbody id="history"></tbody></table></div></div>
+<p class="tip"><span data-icon="info"></span>Нажми на ячейку, чтобы посмотреть или записать подходы.</p>
+</section>
+<footer><span data-icon="save"></span><span id="storage">Данные сохраняются в этом браузере</span><button id="syncNow" hidden>Обновить</button><button id="export">Скачать копию</button></footer>
+<div id="tgError" role="status" hidden><span id="syncMessage"></span> <button id="retrySync">Повторить</button></div>
+</main>
+<div id="tabs" role="navigation" aria-label="Разделы"></div>
+<dialog id="modal" aria-labelledby="modalName"><div class="between"><h2 id="modalName"></h2><button class="icon" id="close" aria-label="Закрыть" data-icon="x"></button></div><div id="body"></div></dialog>
+<input type="file" id="import" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+<script>
+(async()=>{
+'use strict';
+const $=id=>document.getElementById(id), KEY='fs-emom-2', OLD='fs-emom-1';
+const names=['Отжимания','Подтягивания','Брусья','Приседания'], intervals=[60,90,120];
+const icons={
+sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/>',
+mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
+save:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 1-2 3M12 17v.1"/>',
+info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/>',
+plus:'<path d="M5 12h14M12 5v14"/>',minus:'<path d="M5 12h14"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+book:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4M3 12h4M3 17h4M10 8h6M10 12h4"/>',
+play:'<path fill="currentColor" d="M6 4v16l13-8z"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',pause:'<path stroke-width="4" d="M8 5v14M16 5v14"/>',
+check:'<path d="m4 12 5 5L20 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+Object.assign(icons,{
+timer:'<circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v3m6 3 2-2m-8 8 3-4"/>',
+chart:'<path d="M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5"/>',
+auto:'<path d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
+manual:'<path d="m4 15 12-12 5 5-12 12-6 1zM14 5l5 5"/>',
+cup:'<path d="M6 3h12v5c0 12-12 12-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 4v5m-5 0h10"/>',
+recent:'<path d="M3 4v6h6M3 10a9 9 0 1 1 1 7m8-10v6l3 2"/>',
+skip:'<path d="m5 5 10 7-10 7zM19 5v14"/>',
+vib:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 8v8M1 10v4m19-6v8m3-6v4"/>',
+silent:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M2 2l20 20"/>'
+});
+const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="ico">'+icons[k]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',ico(e.dataset.icon)));
+const poses=[
+'<path d="M3 34h40" stroke-width="2"/><circle cx="38" cy="12" r="4.3"/><path d="M30 16L17 23 5 30M29 17l-2 8 8 5" stroke-width="5"/>',
+'<path d="M3 5h40" stroke-width="2"/><circle cx="23" cy="12" r="4"/><path d="M10 5l2 11 11 4 11-4 2-11M23 20v9l-7 9M23 29l6 8" stroke-width="4.4"/>',
+'<path d="M4 24h15M28 24h14M9 24v13m28-13v13" stroke-width="2"/><circle cx="25" cy="6" r="4"/><path d="M14 23l-2-9 12-1 10 2-2 8M24 13l-3 15 5 5-9 5" stroke-width="4.3"/>',
+'<path d="M6 37h34" stroke-width="2"/><circle cx="24" cy="6" r="4"/><path d="M21 13l-9 11 17 1-4 8h6M21 13l17 1" stroke-width="5"/>'
+];
+const pose=i=>'<svg class="pose" aria-hidden="true" viewBox="0 0 46 42">'+poses[i].replace('/><path',' fill="currentColor" stroke="none"/><path')+'</svg>';
+const pad=n=>String(n).padStart(2,'0'), fmt=s=>pad(Math.floor(s/60))+':'+pad(s%60);
+const day=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const asDate=s=>new Date(s+'T12:00:00'),monthNow=()=>day().slice(0,7);
+const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const plural=(n,a,b,c)=>n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c;
+const sum=arr=>arr.reduce((v,n)=>v+n,0),positive=arr=>arr.filter(n=>n>0);
+const amount=arr=>{const n=positive(arr).length;return n+' '+plural(n,'подход','подхода','подходов')+' · '+sum(arr)+' повт.'};
+const id=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const int=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&day(asDate(d))===d;
+const len=s=>s%60===0?s/60+' мин':s<60?s+' сек':fmt(s);
+const durText=s=>s%60?fmt(s):s/60+' мин';
+const defaults=()=>({sec:60,goal:5,limit:1200,auto:true});
+const validPlan=r=>r&&int(r.sec,10,3600)&&int(r.goal,1,999)&&int(r.limit,60,10800)&&typeof r.auto==='boolean';
+const rounds=p=>Math.ceil(p.limit/p.sec);
+const dateText=d=>d.split('-').reverse().join('.');
+function validRecord(r){
+ return r&&typeof r.id==='string'&&/^[a-z0-9-]{1,60}$/.test(r.id)&&validDate(r.date)&&int(r.ex,0,3)&&int(r.sec,10,3600)&&int(r.goal,1,999)&&Array.isArray(r.sets)&&r.sets.length<=1080&&r.sets.every(n=>int(n,0,999))&&int(r.duration,0,10800);
+}
+function decode(s){
+ const obj=JSON.parse(s);
+ if(!obj||![1,2].includes(obj.version)||!Array.isArray(obj.log)||!obj.log.every(validRecord)||!int(obj.ex,0,3)||!Array.isArray(obj.prefs)||obj.prefs.length!==4)throw Error();
+ const w=obj.active;
+ if(obj.version===1){
+  obj.version=2;obj.vibration=false;
+  obj.prefs=obj.prefs.map(p=>({...p,auto:false,limit:1200}));
+  if(w)Object.assign(w,{limit:1200,auto:false,cursor:0});
+ }
+ if(!obj.prefs.every(validPlan))throw Error();
+ if(w&&(!validRecord(w)||!validPlan(w)||!int(w.ms,-5000,w.limit*1000)||!(w.start===null||int(w.start,1,1e15))||w.sets.length!==rounds(w)||!int(w.cursor,0,w.sets.length)))throw Error();
+ return obj;
+}
+let db={version:2,ex:0,prefs:names.map(defaults),sound:true,vibration:false,log:[],active:null},month=monthNow(),blocked=false;
+
+const launchHash=location.hash;
+const api=window.Telegram?.WebApp;
+const inTG=!!(api&&(api.initData||api.platform&&api.platform!=='unknown'&&launchHash.includes('tgWebAppVersion')));
+const missingSDK=!api&&launchHash.includes('tgWebApp');
+const supports=v=>!!(inTG&&api.isVersionAtLeast?.(v));
+const cloud=supports('6.9')&&api.CloudStorage;
+const device=supports('9.0')&&api.DeviceStorage;
+function bridge(fn){try{return fn()}catch{return undefined}}
+function updateInsets(){
+ const root=document.documentElement;
+ const units=['top','bottom','left','right'];
+ for(const u of units){
+  const px=(api.safeAreaInset?.[u]||0)+(api.contentSafeAreaInset?.[u]||0);
+  root.style.setProperty('--'+u+'Gap',Math.max(0,px)+'px');
+ }
+}
+function initApp(){
+ if(!inTG)return;
+ document.documentElement.classList.add('inTG');
+ bridge(()=>api.ready());bridge(()=>api.expand());
+ if(supports('6.9'))bridge(()=>api.setHeaderColor('#101113'));
+ if(supports('6.1'))bridge(()=>api.setBackgroundColor('#0e0f11'));
+ if(supports('7.10'))bridge(()=>api.setBottomBarColor('#141518'));
+ updateInsets();
+ for(const event of ['safeAreaChanged','contentSafeAreaChanged','viewportChanged'])bridge(()=>api.onEvent(event,updateInsets));
+}
+initApp();
+function call(store,method,...args){
+ return new Promise((resolve,reject)=>{
+  const t=setTimeout(()=>reject(new Error('timeout')),5500);
+  try{store[method](...args,(err,data)=>{
+   clearTimeout(t);
+   if(err||data===false)reject(new Error('storage'));
+   else resolve(data);
+  })}catch(e){clearTimeout(t);reject(e)}
+ });
+}
+// Each saved session occupies one key. Two base-36 digits per set keep
+// the longest supported session below Telegram's 4096-character limit.
+const prefix='fs3_w_',settingsKey='fs3_plan',cacheKey='fs3_cache';
+const recordKey=k=>/^fs3_w_[a-z0-9-]{1,60}$/.test(k);
+function packSession(r){
+ return JSON.stringify([r.date,r.ex,r.goal,r.sec,r.duration,r.sets.map(n=>n.toString(36).padStart(2,'0')).join('')]);
+}
+function unpackSession(k,v){
+ const [date,ex,goal,sec,duration,raw]=JSON.parse(v);
+ if(!recordKey(k)||typeof raw!=='string'||!/^([0-9a-z]{2}){1,1080}$/.test(raw))throw Error('session');
+ const r={id:k.slice(prefix.length),date,ex,goal,sec,duration,sets:raw.match(/../g).map(x=>parseInt(x,36))};
+ if(!validRecord(r))throw Error('record');
+ return r;
+}
+function packed(data){
+ const map=new Map([[settingsKey,JSON.stringify({ex:data.ex,prefs:data.prefs,sound:!!data.sound,vibration:!!data.vibration})]]);
+ for(const r of data.log)map.set(prefix+r.id,packSession(r));
+ return map;
+}
+function mergeCloud(data,raw,pending){
+ const merged={...data,log:[]},here=packed(data);
+ for(const key of pending){
+  if(here.has(key))raw.set(key,here.get(key));else raw.delete(key);
+ }
+ for(const [key,value] of raw){
+  if(key===settingsKey){
+   const opt=JSON.parse(value);
+   if(!int(opt.ex,0,3)||!Array.isArray(opt.prefs)||opt.prefs.length!==4||!opt.prefs.every(validPlan))throw Error('plan');
+   merged.prefs=opt.prefs;merged.sound=!!opt.sound;merged.vibration=!!opt.vibration;
+   if(!data.active)merged.ex=opt.ex;
+  }else if(recordKey(key))merged.log.push(unpackSession(key,value));
+ }
+ merged.log.sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+ return merged;
+}
+let pending=new Set(),baseline,usingDevice=false,scopedKey=null,canCache=false,cloudOK=false,initialized=false;
+let syncing=false,uploadTimer,retryTimer,writing=false,queuedSnapshot=null,needRefresh=false,needsReview=false;
+function status(kind,message){
+ $('storage').textContent=message;
+ $('backup').dataset.sync=kind;
+ $('backup').title='Хранилище · '+message;
+ if($('syncDetail'))$('syncDetail').textContent=message;
+ $('syncNow').disabled=kind==='waiting';
+ if(kind!=='waiting')$('tgError').hidden=kind!=='offline';
+ if(kind==='offline')$('syncMessage').textContent=message;
+ $('retrySync').disabled=kind==='waiting';
+}
+function statusOK(){
+ if(!cloud)return status('offline','Синхронизация недоступна. Обнови Telegram или скачай копию.');
+ if(pending.size)return status('waiting','Сохраняю в Telegram…');
+ if(!canCache)return status('offline','Журнал в Telegram. Текущий таймер сохранится только до закрытия.');
+ status('ok','Журнал синхронизирован с Telegram');
+}
+async function loadCache(){
+ let raw=null;
+ if(device){
+  try{raw=await call(device,'getItem',cacheKey);usingDevice=true;canCache=true}catch{}
+ }
+ // Older clients get an opaque per-user cache name from Telegram itself.
+ // No profile data or unverified user IDs are used as storage credentials.
+ if(!usingDevice&&cloud){
+  try{
+   let scope=await call(cloud,'getItem','fs3_scope');
+   if(!scope){
+    scope=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');
+    await call(cloud,'setItem','fs3_scope',scope);
+   }
+   if(!/^[a-f0-9]{32}$/.test(scope))throw Error('scope');
+   scopedKey='fs3_device_'+scope;raw=localStorage.getItem(scopedKey);canCache=true;
+  }catch{}
+ }
+ if(raw){
+  const obj=JSON.parse(raw);
+  db=decode(JSON.stringify(obj.db));
+  pending=new Set(obj.pending.filter(k=>k===settingsKey||recordKey(k)));
+ }
+ baseline=packed(db);
+}
+async function cache(){
+ if(!usingDevice&&!scopedKey)return;
+ queuedSnapshot=JSON.stringify({db,pending:[...pending]});
+ if(writing)return;
+ writing=true;
+ while(queuedSnapshot!==null){
+  const value=queuedSnapshot;queuedSnapshot=null;
+  try{
+   if(usingDevice)await call(device,'setItem',cacheKey,value);
+   else localStorage.setItem(scopedKey,value);
+   canCache=true;
+  }catch{
+   canCache=false;
+   status('offline','Не удалось сохранить данные на устройстве. Проверь журнал перед выходом.');
+  }
+ }
+ writing=false;
+}
+async function fetchCloud(){
+ const all=await call(cloud,'getKeys');
+ if(!Array.isArray(all))throw Error('keys');
+ const keys=all.filter(k=>k===settingsKey||recordKey(k)),map=new Map();
+ for(let i=0;i<keys.length;i+=40){
+  const group=keys.slice(i,i+40),result=await call(cloud,'getItems',group);
+  for(const k of group){
+   if(!result?.[k])throw Error('missing');
+   map.set(k,result[k]);
+  }
+ }
+ return map;
+}
+function queueCloud(delay=400){
+ if(!cloud)return;
+ clearTimeout(uploadTimer);
+ uploadTimer=setTimeout(()=>syncCloud(false),delay);
+}
+function saveTelegram(){
+ const current=packed(db);
+ for(const [k,v] of current)if(baseline.get(k)!==v)pending.add(k);
+ for(const k of baseline.keys())if(!current.has(k))pending.add(k);
+ baseline=current;
+ cache();
+ if(pending.size&&cloud){status('waiting','Сохраняю в Telegram…');queueCloud(pending.size===1&&pending.has(settingsKey)?400:0)}
+ else if(!canCache&&!cloud)statusOK();
+}
+
+async function syncCloud(refresh){
+ if(!inTG||!cloud){if(inTG)statusOK();return}
+ if(syncing){needRefresh=needRefresh||refresh;return}
+ syncing=true;clearTimeout(retryTimer);
+ status('waiting','Синхронизация с Telegram…');
+ try{
+  if(refresh||!cloudOK){
+   const records=await fetchCloud();
+   if(initialized&&($('modal').open||document.activeElement?.matches('input,textarea,select'))){
+    needsReview=true;
+   }else{
+    db=mergeCloud(db,records,pending);
+    baseline=packed(db);
+    if(initialized){
+     soundUI();vibeUI();
+     if(!db.active){
+      if(page===0){chartEx=db.ex;render()}
+      else if(page===1)progress();
+      else renderJournal();
+     }
+    }
+    cache();
+   }
+   cloudOK=true;
+  }
+  for(const key of [...pending].sort((a,b)=>Number(baseline.has(a))-Number(baseline.has(b)))){
+   const value=baseline.get(key);
+   if(value===undefined)await call(cloud,'removeItem',key);
+   else await call(cloud,'setItem',key,value);
+   if(baseline.get(key)===value)pending.delete(key);
+  }
+  cache();statusOK();
+  if(pending.size)queueCloud();
+ }catch{
+  cloudOK=false;
+  status('offline',canCache?'Журнал на устройстве. Синхронизация с Telegram отложена.':'Telegram недоступен. Не закрывай таймер до синхронизации.');
+  retryTimer=setTimeout(()=>syncCloud(true),30000);
+ }finally{
+  syncing=false;
+  if(needRefresh){needRefresh=false;setTimeout(()=>syncCloud(true),250)}
+ }
+}
+function appControls(){
+ if(!inTG)return;
+ if(supports('6.1'))bridge(()=>api.BackButton[modal.open||db.active||page!==0?'show':'hide']());
+ if(supports('6.2'))bridge(()=>api[db.active?'enableClosingConfirmation':'disableClosingConfirmation']());
+ if(supports('7.7'))bridge(()=>api[db.active?'disableVerticalSwipes':'enableVerticalSwipes']());
+}
+function connectApp(){
+ if(!inTG)return;
+ $('syncNow').hidden=!cloud;
+ $('syncNow').onclick=$('retrySync').onclick=()=>syncCloud(true);
+ $('retrySync').hidden=!cloud;
+ if(supports('6.1'))bridge(()=>api.BackButton.onClick(()=>{
+  if(modal.open)closeDialog();
+  else if(db.active)$('finish').click();
+  else if(page!==0)navigate(0);
+ }));
+ modal.addEventListener('close',()=>{appControls();if(needsReview&&!modal.open){needsReview=false;syncCloud(true)}});
+ window.addEventListener('online',()=>syncCloud(true));
+ window.addEventListener('pagehide',()=>{if(pending.size)syncCloud(false)});
+ document.addEventListener('focusout',()=>{if(needsReview&&!modal.open){needsReview=false;setTimeout(()=>syncCloud(true),250)}});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(pending.size)syncCloud(false)}
+  else if(!db.active&&!modal.open)syncCloud(true);
+ });
+}
+
+function warn(s){$('notice').hidden=false;$('notice').textContent=s;$('storage').textContent='Автосохранение недоступно'}
+if(inTG){
+ status('waiting','Открываю журнал…');
+ try{await loadCache()}catch{baseline=packed(db);canCache=false}
+ await syncCloud(true);
+}else if(missingSDK){
+ blocked=true;warn('Не удалось подключиться к Telegram. Открой приложение заново. Данные не сохраняются.');
+}else try{const raw=localStorage.getItem(KEY)??localStorage.getItem(OLD);if(raw)db=decode(raw)}
+catch{blocked=true;warn('Не удалось открыть хранилище. Скачай копию перед закрытием страницы.')}
+function save(){
+ if(inTG){saveTelegram();return}
+ if(blocked)return;
+ try{localStorage.setItem(KEY,JSON.stringify(db));$('notice').hidden=true;$('storage').textContent='Данные сохраняются в этом браузере'}
+ catch{warn('Браузер не сохранил изменения. Скачай резервную копию.')}
+}
+let toastId;
+function toast(t){clearTimeout(toastId);$('toast').hidden=false;$('toast').textContent=t;toastId=setTimeout(()=>$('toast').hidden=true,2700)}
+let audio,wake;
+function soundUI(){
+ const t=db.sound?'Выключить звук':'Включить звук';
+ $('sound').title=t;$('sound').setAttribute('aria-label',t);$('sound').innerHTML=ico(db.sound?'sound':'mute');
+}
+function beep(last=false,short=false){
+ if(!db.sound)return;
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  (last?[660,880,1100]:short?[550]:[920]).forEach((hz,i)=>{
+   const at=audio.currentTime+i*.17,o=audio.createOscillator(),v=audio.createGain();
+   o.frequency.value=hz;o.connect(v);v.connect(audio.destination);
+   v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(.14,at+.012);v.gain.exponentialRampToValueAtTime(.0001,at+(short ? .105:.25));
+   o.start(at);o.stop(at+.26);
+  })
+ }catch{}
+}
+async function awake(){
+ if(!db.active?.start){if(wake)wake.release().catch(()=>{});wake=null;return}
+ try{if(!document.hidden&&(!wake||wake.released))wake=await navigator.wakeLock.request('screen')}catch{}
+}
+$('sound').onclick=()=>{db.sound=!db.sound;soundUI();save();if(db.sound)beep()};
+soundUI();
+function step(box,key,cb){
+ $(box).innerHTML='<button aria-label="Уменьшить повторы">'+ico('minus')+'</button><input id="'+key+'" type="number" inputmode="numeric" min="1" max="999" required><button aria-label="Увеличить повторы">'+ico('plus')+'</button>';
+ const field=$(key);
+ $(box).querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{field.value=Math.max(1,Math.min(999,Math.round(Number(field.value))+(i?1:-1)));cb()});
+ field.oninput=()=>{if(field.validity.valid)cb()};
+ field.onclick=()=>field.select();
+}
+let ticks='';
+for(let i=0;i<60;i++){
+ const a=i*Math.PI/30,r=i%5?132:126;
+ ticks+='M'+(160+r*Math.sin(a))+' '+(160-r*Math.cos(a))+'L'+(160+138*Math.sin(a))+' '+(160-138*Math.cos(a));
+}
+$('ticks').setAttribute('d',ticks);
+
+const modal=$('modal'),body=$('body'),prog=document.querySelector('.prog');
+function show(title,html){
+ $('modalName').textContent=title;body.innerHTML=html;
+ if(!modal.open)modal.showModal();modal.scrollTop=0;appControls();
+}
+function closeDialog(){modal.close()}
+modal.addEventListener('close',()=>{
+ if(db.active&&db.active.ms>=db.active.limit*1000&&!$('reviewForm')&&!modal.open)review();
+});
+$('close').onclick=closeDialog;
+const tabs=[['timer','Таймер'],['chart','Прогресс'],['book','Журнал']];
+$('tabs').innerHTML='<div>'+tabs.map(([k,t],i)=>'<button data-tab="'+i+'">'+ico(k)+t+'</button>').join('')+'</div>';
+let page=0,chartEx=db.ex,period=30;
+function navigate(i){
+ clearTimeout(toastId);$('toast').hidden=true;
+ if(db.active)i=0;
+ page=i;
+ document.querySelector('.trainer').hidden=i!==0;
+ $('progress').hidden=i!==1;$('journal').hidden=i!==2;
+ document.querySelector('footer').hidden=i!==2;
+ $('tabs').hidden=!!db.active;document.body.classList.toggle('running',!!db.active);
+ document.querySelectorAll('[data-tab]').forEach((el,j)=>j===i?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
+ if(!i)render();
+ if(i===1)progress();
+ if(i===2)renderJournal();
+ appControls();
+ window.scrollTo(0,0);
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)navigate(+b.dataset.tab)};
+const pref=()=>db.prefs[db.ex];
+function choices(box,labels,selected,cb){
+ $(box).innerHTML=labels.map((v,i)=>'<button class="choice" aria-pressed="'+(i===selected)+'">'+v+'</button>').join('');
+ Array.from($(box).children).forEach((b,i)=>b.onclick=()=>cb(i));
+}
+const exerciseLabels=names.map((n,i)=>pose(i)+n);
+function custom(k){
+ const time=k==='sec',p=pref(),title=time?'Свой интервал':'Своя длительность';
+ show(title,'<form id="customForm"><label>'+(time?'Интервал в секундах':'Длительность в минутах')+'<input type="number" inputmode="numeric" id="customValue" min="'+(time?10:1)+'" max="'+(time?3600:180)+'" required value="'+(time?p.sec:p.limit/60)+'"></label><p>'+(time?'От 10 до 3 600 секунд. Например, 75 секунд — это 1 минута 15 секунд.':'От 1 до 180 минут.')+'</p><button class="action">Применить</button></form>');
+ $('customValue').focus();$('customValue').select();
+ $('customForm').onsubmit=e=>{e.preventDefault();p[k]=+$('customValue').value*(time?1:60);save();closeDialog();render()};
+}
+function presets(box,k,list){
+ const p=pref(),i=list.indexOf(p[k]),time=k==='sec';
+ const labels=list.map(n=>time?fmt(n).replace(/^0(?=\d:)/,''):n/60);
+ labels.push(ico('plus')+(i<0?(time?fmt(p[k]):p[k]/60):''));
+ choices(box,labels,i<0?list.length:i,j=>{if(j===list.length)return custom(k);p[k]=list[j];save();render()});
+ const b=$(box).lastElementChild;b.classList.add('custom-time');
+ b.title=time?'Свой интервал':'Своя длительность';b.setAttribute('aria-label',b.title+(i<0?' · '+len(p[k]):''));
+ list.forEach((v,j)=>$(box).children[j].setAttribute('aria-label',(time?'Интервал ':'Длительность ')+len(v)));
+}
+function planPreview(){
+ const p=pref(),n=rounds(p);
+ $('state').textContent='Тренировка';
+ $('clock').textContent=fmt(p.limit);
+ $('round').innerHTML='по <b>'+p.goal+'</b> повт.';
+ $('preview').innerHTML=[[len(p.sec),'Интервал'],[n,'Подходы'],[n*p.goal,'Повторы']].map(([v,t])=>'<div><b>'+v+'</b><span>'+t+'</span></div>').join('');
+ $('arc').style.strokeDashoffset=0;
+ $('clock').style.fontSize=p.limit>=6000?'22cqw':'';
+ const prev=sessions(db.ex).at(-1);
+ $('last').innerHTML=prev?ico('recent')+'<div><span class="mini">Последняя · '+dateText(prev.date).slice(0,5)+'</span><strong>'+amount(prev.sets)+'</strong><span class="mini">'+len(prev.sec)+' между стартами'+(prev.duration?' · '+durText(prev.duration):'')+'</span></div>':ico('timer')+'<div><strong>'+names[db.ex]+'</strong><span class="mini">Первый подход после отсчёта 5 секунд</span></div>';
+ const rest=p.limit%p.sec;
+ $('explain').textContent=(p.auto?'Таймер сам запишет подход в конце интервала.':'После подхода нажми «Подход выполнен».')+(rest?' '+(n>1?'Последний интервал':'Один интервал')+' — '+len(rest)+'.':'');
+}
+step('target','goal',()=>{pref().goal=+$('goal').value;save();planPreview()});
+let current=-1,previousSecond=null,ending=false;
+const validVib=!!(supports('6.1')&&api.HapticFeedback)||typeof navigator.vibrate==='function';
+function vibeUI(){
+ const b=$('vibration');b.hidden=!validVib;
+ b.innerHTML=ico(db.vibration?'vib':'silent');b.title=db.vibration?'Выключить вибрацию':'Включить вибрацию';b.setAttribute('aria-label',b.title);
+}
+$('vibration').onclick=()=>{db.vibration=!db.vibration;save();vibeUI();if(db.vibration)vibrate('start')};
+vibeUI();
+function vibrate(type){
+ if(supports('6.1')&&api.HapticFeedback){
+  if(type==='end')bridge(()=>api.HapticFeedback.notificationOccurred('success'));
+  else bridge(()=>api.HapticFeedback.impactOccurred(type==='warn'?'light':'medium'));
+ }else bridge(()=>navigator.vibrate(type==='end'?[150,80,150]:type==='warn'?35:125));
+}
+function signal(type){
+ if(db.vibration&&validVib)vibrate(type)
+ beep(type==='end',type==='warn');
+}
+function elapsed(w){return Math.min(w.limit*1000,w.ms+(w.start===null?0:Math.max(0,Date.now()-w.start)))}
+function sessions(ex){
+ return db.log.filter(r=>r.ex===ex&&sum(r.sets)).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function compare(w){
+ if(!sum(w.sets))return 'Отметь хотя бы один подход, чтобы сохранить результат.';
+ if(!w.duration)return 'Для сравнения нужна тренировка длиной хотя бы в секунду.';
+ const other=sessions(w.ex).filter(r=>r.sec===w.sec&&r.duration===w.duration&&r.date<=w.date);
+ if(!other.length)return 'Первый результат с таким интервалом и временем тренировки.';
+ const total=sum(w.sets),last=other.at(-1),d=total-sum(last.sets);
+ const best=other.every(r=>sum(r.sets)<total);
+ return (d===0?'Столько же повторений':(d>0?'<b class="gain">+'+d+'</b>':String(d))+' повт.')+' по сравнению с прошлой тренировкой ('+dateText(last.date)+').'+(best?'<strong>'+ico('cup')+'Новый рекорд в этом режиме</strong>':'');
+}
+function render(){
+ const w=db.active,p=w||pref();
+ $('setup').hidden=!!w;$('active').hidden=!w;prog.hidden=!w;
+ $('preview').hidden=!!w;$('last').hidden=!!w;
+ if(!w){
+  choices('exercises',exerciseLabels,db.ex,i=>{db.ex=chartEx=i;save();render()});
+  presets('intervals','sec',intervals);
+  presets('durations','limit',[1200,1500,1800]);
+  choices('mode',[ico('auto')+'Авто',ico('manual')+'Вручную'],p.auto?0:1,i=>{p.auto=!i;save();render()});
+  $('goal').value=p.goal;planPreview();
+ }else{
+  $('clock').style.fontSize='';
+  $('movement').innerHTML=pose(w.ex)+names[w.ex];
+  $('plan').textContent=(w.auto?'Авто':'Вручную')+' · '+w.goal+' повт. · Интервал '+len(w.sec);
+  $('limit').textContent=fmt(w.limit);
+  $('segments').innerHTML='<i></i>'.repeat(rounds(w)>50?1:rounds(w));
+  current=-1;previousSecond=null;tick();
+ }
+ awake();
+}
+
+function totals(arr){$('count').textContent=positive(arr).length;$('total').textContent=sum(arr)}
+function refreshActions(){
+ const w=db.active,ready=current<0,finished=w.ms>=w.limit*1000;
+ $('pause').innerHTML=w.start===null?ico('play')+'Продолжить':ico('pause')+'Пауза';
+ $('pause').disabled=finished;
+ $('mark').hidden=w.auto||ready||finished;
+ $('skip').hidden=ready||finished;
+ $('autoInfo').hidden=!w.auto&&!ready&&!finished;
+ $('doneStep').hidden=$('repLabel').hidden=ready||finished;
+ $('finish').innerHTML=ico('stop')+(finished?'Проверить итог':'Завершить');
+ if(ready||finished){$('autoInfo').textContent=finished?'Время вышло. Проверь результат.':'Приготовься к первому подходу';return}
+ const val=w.sets[current],skipped=val===0&&w.skip===current;
+ const done=!w.auto&&val>0;
+ $('actual').disabled=skipped;
+ $('doneStep').querySelectorAll('button').forEach(b=>b.disabled=skipped);
+ $('skip').innerHTML=skipped?ico('recent')+'Вернуть подход':ico('skip')+'Пропустить подход';
+ $('mark').disabled=skipped;
+ $('mark').classList.toggle('done',done&&+$('actual').value===val);
+ $('mark').innerHTML=ico('check')+(done?(+$('actual').value===val?'Записано · '+val+' повт.':'Обновить подход'):'Подход выполнен');
+ $('autoInfo').textContent=skipped?'Этот подход пропущен':'В конце интервала запишется '+(w.draft||w.goal)+' повт.';
+ $('repLabel').textContent='Повторы в подходе №'+(current+1);
+}
+step('doneStep','actual',()=>{
+ const w=db.active;if(!w||current<0)return;
+ if(w.auto){w.draft=+$('actual').value;save()}
+ refreshActions();
+});
+function advance(w,ms){
+ const completed=ms>=w.limit*1000?w.sets.length:Math.max(0,Math.floor(ms/(w.sec*1000)));
+ if(w.cursor>=completed)return false;
+ while(w.cursor<completed){
+  const i=w.cursor++;
+  if(w.auto)w.sets[i]=w.skip===i?0:w.draft||w.goal;
+  delete w.draft;delete w.skip;delete w.undo;
+ }
+ return true;
+}
+function tick(){
+ const w=db.active;if(!w)return;
+ const ms=elapsed(w),finished=ms>=w.limit*1000,ready=ms<0,sec=Math.floor(ms/1000);
+ const n=rounds(w),idx=ready?-1:Math.min(n-1,Math.floor(sec/w.sec));
+ const duration=ready?5:Math.min(w.sec,w.limit-idx*w.sec);
+ const left=(ready?0:(idx*w.sec+duration)*1000)-ms;
+ $('arc').style.strokeDashoffset=1-left/(1000*duration);
+ if(sec===previousSecond)return;
+ const old=previousSecond;
+ previousSecond=sec;
+ const changed=advance(w,ms);
+ if(finished&&w.start!==null){w.ms=ms;w.start=null;awake();signal('end')}
+ else if(w.start!==null&&old!==null){
+  if(current!==idx&&!ready)signal('start');
+  else if(Math.ceil(left/1000)<=3)signal('warn');
+ }
+ if(changed||finished)save();
+ $('clock').textContent=ready?Math.ceil(left/1000):fmt(Math.ceil(left/1000));
+ $('elapsed').textContent=fmt(Math.max(0,sec));
+ $('state').textContent=finished?'Время вышло':w.start===null?'Пауза':ready?'Приготовься':w.skip===idx?'Пропуск':w.sets[idx]?'Отдых':idx===n-1?'До финиша':'До сигнала';
+ $('round').innerHTML=ready?'<b>'+w.goal+'</b> повт. за подход':'Интервал <b>'+(idx+1)+'</b> из '+n;
+ Array.from($('segments').children).forEach((el,i)=>el.style.setProperty('--part',Math.min(100,Math.max(0,n>50?sec/w.limit*100:(sec-i*w.sec)/Math.min(w.sec,w.limit-i*w.sec)*100))+'%'));
+ if(current!==idx){
+  current=idx;
+  $('actual').value=w.draft||w.sets[idx]||w.goal;
+ }
+ totals(w.sets);refreshActions();
+ if(finished&&!modal.open&&!ending)review();
+}
+$('start').onclick=()=>{
+ if(!$('goal').reportValidity()||db.active)return;
+ const p=pref();
+ db.active={...p,id:id(),date:day(),ex:db.ex,sets:Array(rounds(p)).fill(0),ms:-5000,start:Date.now(),duration:0,cursor:0};
+ save();signal('warn');navigate(0);
+};
+function changeSet(skip){
+ const prev=current;tick();const w=db.active;
+ if(prev!==current||current<0||modal.open||w.ms>=w.limit*1000)return;
+ if(skip){
+  if(w.skip===current){delete w.skip;w.sets[current]=w.undo||0;delete w.undo}
+  else{w.skip=current;w.undo=w.sets[current];w.sets[current]=0}
+ }else{
+  if(!$('actual').reportValidity())return;
+  w.sets[current]=+$('actual').value;
+ }
+ save();previousSecond=null;tick();
+}
+$('mark').onclick=()=>changeSet(false);
+$('skip').onclick=()=>changeSet(true);
+function pause(){
+ const w=db.active;if(w.start===null)return;
+ w.ms=elapsed(w);w.start=null;previousSecond=null;tick();save();awake();
+}
+$('pause').onclick=()=>{
+ const w=db.active;
+ if(w.start===null){w.start=Date.now();previousSecond=null;save();awake();signal('warn');tick()}else pause();
+};
+$('finish').onclick=()=>{ending=true;pause();ending=false;review()};
+setInterval(()=>{if(db.active?.start)tick()},100);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(db.active){tick();awake()}else if(page===2)renderJournal()}});
+window.addEventListener('pageshow',()=>{if(db.active)tick()});
+function review(){
+ const w=db.active;if(!w||modal.open)return;
+ const finished=w.ms>=w.limit*1000;
+ const n=Math.max(0,Math.min(w.sets.length,Math.floor(w.ms/(w.sec*1000))+1));
+ const duration=Math.max(0,Math.floor(w.ms/1000));
+ const list=w.sets.slice(0,n);
+ show(finished?'Тренировка завершена':'Завершить тренировку?',
+ '<h3>'+names[w.ex]+' · '+fmt(duration)+'</h3><p>'+(w.auto?'Авто учло завершённые интервалы. ':'')+(n?'Проверь повторы. Пропущенные подходы оставь пустыми или укажи 0.':'Первый подход ещё не начался.')+'</p><form id="reviewForm"><div class="sets">'+list.map((v,i)=>'<label>№ '+(i+1)+'<input type="number" inputmode="numeric" min="0" max="999" placeholder="—" value="'+(v||'')+'"></label>').join('')+'</div><div id="result" class="yellow"></div><div id="comparison"></div><button class="action" id="commit">Сохранить в журнал</button></form><button class="soft" id="back">Назад к таймеру</button><button class="soft danger" id="discard">Не сохранять</button>');
+ function stats(){
+  $('result').textContent=amount(list);
+  $('commit').disabled=!sum(list);
+  $('comparison').innerHTML=compare({...w,duration,sets:list});
+ }
+ stats();
+ body.querySelectorAll('input').forEach((input,i)=>input.oninput=()=>{
+  if(input.validity.valid){
+   list[i]=Number(input.value);w.sets[i]=list[i];
+   if(i===current){
+    $('actual').value=list[i]||w.goal;
+    if(list[i]){delete w.skip;w.draft=list[i]}else w.skip=i;
+   }
+   stats();save();previousSecond=null;tick();
+  }
+ });
+ $('reviewForm').onsubmit=e=>{
+  e.preventDefault();if(!sum(list))return;
+  const r={date:w.date,ex:w.ex,id:w.id,goal:w.goal,sec:w.sec,auto:w.auto,limit:w.limit,sets:list,duration};
+  db.log.push(r);db.active=null;save();month=r.date.slice(0,7);closeDialog();navigate(2);reveal(r.date);
+  toast((blocked||!$('notice').hidden?'В памяти страницы · ':'В журнале · ')+amount(r.sets));
+ };
+ $('back').onclick=closeDialog;
+ $('discard').onclick=()=>{
+  if(!confirm('Сбросить текущую тренировку вместе с отметками?'))return;
+  db.active=null;save();closeDialog();navigate(0);
+ };
+}
+function records(date,ex){return db.log.filter(r=>r.date===date&&r.ex===ex)}
+function reveal(date){
+ const row=$(date),sc=document.querySelector('.scroll');
+ if(row)sc.scrollTop=row.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop-$('heading').getBoundingClientRect().height;
+}
+function renderJournal(){
+ const [y,m]=month.split('-').map(Number),last=month===monthNow()?new Date().getDate():new Date(y,m,0).getDate();
+ $('month').textContent=months[m-1]+' '+y;
+ $('next').disabled=month>=monthNow();$('prev').disabled=month<='2000-01';
+ $('heading').innerHTML='<tr><th scope="col">Дата</th>'+['Отжи<wbr>мания','Подтяги<wbr>вания','Брусья','Присе<wbr>дания'].map((name,i)=>'<th scope="col" class="'+(db.ex===i?'selected':'')+'">'+name+'</th>').join('')+'</tr>';
+ let html='';
+ for(let d=last;d>0;d--){
+  const date=month+'-'+pad(d),isToday=date===day(),week=['вс','пн','вт','ср','чт','пт','сб'][asDate(date).getDay()];
+  html+='<tr id="'+date+'" class="'+(isToday?'today':'')+'"><th scope="row"><span class="day">'+pad(d)+'</span><span class="weekday">'+(isToday?'сег.':week)+'</span></th>';
+  names.forEach((name,ex)=>{
+   const list=records(date,ex),a=db.active,live=a&&a.ex===ex&&a.date===date;
+   if(live)list.push(a);
+   const sets=positive(list.flatMap(r=>r.sets)),n=sets.length;
+   html+='<td><button class="cell '+(live?'current':'')+'" data-ex="'+ex+'" data-date="'+date+'" aria-label="'+name+', '+date+', '+amount(sets)+'">'+(n?'<b>'+n+' '+plural(n,'подход','подхода','подходов')+'</b><small>'+sum(sets)+' повт.</small>':'—')+'</button></td>';
+  });
+  html+='</tr>';
+ }
+ $('history').innerHTML=html;
+}
+function shift(delta){const d=asDate(month+'-01');d.setMonth(d.getMonth()+delta);month=day(d).slice(0,7);renderJournal();document.querySelector('.scroll').scrollTop=0}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+function guard(){
+ if(!db.active)return false;
+ closeDialog();pause();review();return true;
+}
+$('history').onclick=e=>{
+ const b=e.target.closest('button');if(!b||guard())return;
+ const {date,ex}=b.dataset;view(date,Number(ex));
+};
+function view(date,ex){
+ const entries=records(date,ex);
+ if(!entries.length)return edit(date,ex);
+ show(names[ex],'<p>'+date.split('-').reverse().join('.')+' · '+amount(entries.flatMap(r=>r.sets))+'</p>'+entries.map((r,i)=>
+ '<div class="entry"><h3>'+amount(r.sets)+'</h3><p>Интервал '+len(r.sec)+' · Цель '+r.goal+' повт.'+(r.duration?' · '+fmt(r.duration):'')+'</p><p>'+r.sets.map((v,j)=>'№'+(j+1)+' — '+(v||'пропуск')).join('　')+'</p><div class="row"><button class="soft" data-edit="'+i+'">Изменить</button><button class="soft danger" data-remove="'+i+'">Удалить</button></div></div>').join('')+'<button class="action" id="another">Добавить тренировку</button>');
+ $('another').onclick=()=>edit(date,ex);
+ body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(date,ex,entries[b.dataset.edit]));
+ body.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{
+  if(!confirm('Удалить эту запись из журнала?'))return;
+  db.log=db.log.filter(x=>x!==entries[b.dataset.remove]);save();renderJournal();
+  records(date,ex).length?view(date,ex):closeDialog();
+ });
+}
+function edit(date,ex,r=null){
+ const p=r||db.prefs[ex];
+ show(r?'Изменить запись':'Добавить тренировку','<form id="manual"><label>Дата<input id="date" type="date" min="2000-01-01" max="'+day()+'" value="'+date+'" required></label>'+
+ '<label>Упражнение<select id="pick">'+names.map((n,i)=>'<option value="'+i+'" '+(ex===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+ '<div class="row"><label style="flex:1">Интервал, сек<input id="seconds" type="number" inputmode="numeric" min="10" max="3600" required value="' +p.sec+ '"></label><label style="flex:1">Цель за подход<input id="aim" type="number" inputmode="numeric" min="1" max="999" required value="'+p.goal+'"></label></div>'+
+ '<div class="label">Время тренировки <span class="mini">(необязательно)</span></div><div class="pair"><label>Минуты<input id="manualMin" type="number" inputmode="numeric" placeholder="20" min="0" max="180" value="'+(r?.duration?Math.floor(r.duration/60):'')+'"></label><label>Секунды<input id="manualSec" type="number" inputmode="numeric" placeholder="00" min="0" max="59" value="'+(r?.duration?r.duration%60:'')+'"></label></div><label>Повторы в каждом подходе<textarea id="reps" rows="2" placeholder="5 5 5 3" required>'+(r?r.sets.join(' '):'')+'</textarea></label><p>Введи числа через пробел или запятую. Например, 5 5 5 3 — четыре подхода, 18 повторений. Пропуск обозначь нулём.</p><strong class="yellow" id="summary"></strong><button class="action" id="manualSave">Сохранить</button></form>');
+ $('manualMin').oninput=()=>{$('manualSec').max=+$('manualMin').value===180?0:59};
+ $('manualMin').oninput();
+ $('pick').onchange=()=>{const v=db.prefs[+$('pick').value];$('seconds').value=v.sec;$('aim').value=v.goal};
+ function parse(){
+  const raw=$('reps').value.trim(),arr=raw.split(/[\s,;]+/).filter(Boolean);
+  return arr.length&&arr.length<=1080&&arr.every(x=>/^\d{1,3}$/.test(x))&&sum(arr.map(Number))?arr.map(Number):null;
+ }
+ $('reps').oninput=()=>{const a=parse();$('summary').textContent=a?amount(a):'Введи от 1 до 1080 подходов, до 999 повторений в каждом.';$('manualSave').disabled=!a};
+ if(r)$('reps').oninput();
+ $('manual').onsubmit=e=>{
+  e.preventDefault();const sets=parse();if(!sets){$('reps').oninput();return}
+  const entry={id:r?.id||id(),date:$('date').value,ex:+$('pick').value,sec:+$('seconds').value,goal:+$('aim').value,sets,duration:60*+$('manualMin').value+(+$('manualSec').value)};
+  if(!validRecord(entry))return;
+  if(r)Object.assign(r,entry);else db.log.push(entry);
+  month=entry.date.slice(0,7);save();renderJournal();reveal(entry.date);closeDialog();toast(amount(sets));
+ };
+}
+$('add').onclick=()=>{if(!guard())edit(day(),db.ex)};
+function download(){
+ const data={...db,active:null,log:db.log.slice()};
+ if(db.active&&sum(db.active.sets)){
+  const {ms,start,...r}=db.active;r.duration=Math.max(0,Math.floor(elapsed(db.active)/1000));
+  r.sets=r.sets.slice(0,Math.floor(r.duration/r.sec)+1);data.log.push(r);
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='Formula-sily-'+day()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('export').onclick=download;
+$('backup').onclick=()=>{
+ show('Резервная копия',(inTG?'<p id="syncDetail"></p><p>Готовые тренировки и настройки синхронизируются через Telegram. Текущий отсчёт остаётся на этом устройстве. Проверяй статус синхронизации в журнале.</p>':'<p>История хранится в этом браузере на этом устройстве. При очистке данных или смене браузера она может стать недоступна.</p>')+'<p>Скачай копию журнала и настроек. Отмеченные подходы текущей тренировки попадут в неё как отдельная запись.</p><button class="action" id="saveFile">Скачать копию</button><button class="soft" id="openFile">Загрузить копию</button><p>При загрузке добавятся отсутствующие записи. Существующие записи с тем же идентификатором останутся без изменений.</p>');
+ if(inTG)$('syncDetail').textContent=$('storage').textContent;
+ $('saveFile').onclick=download;$('openFile').onclick=()=>{if(!db.active)$('import').click();else alert('Заверши тренировку перед загрузкой копии.')};
+};
+$('import').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  const data=decode(await file.text()),ids=new Set(db.log.map(r=>r.id));
+  let n=0;for(const r of data.log){if(!ids.has(r.id)){db.log.push(r);ids.add(r.id);n++}}
+  db.prefs=data.prefs;db.ex=chartEx=data.ex;db.sound=!!data.sound;db.vibration=!!data.vibration;save();soundUI();vibeUI();navigate(page);closeDialog();toast('Добавлено записей — '+n);
+ }catch{alert('Не удалось прочитать копию. Выбери JSON-файл, скачанный из таймера.')}
+};
+
+function progress(){
+ const spans=[7,30,90];
+ choices('periods',spans.map(n=>n+' дней'),spans.indexOf(period),i=>{period=spans[i];progress()});
+ choices('chartEx',exerciseLabels,chartEx,i=>{chartEx=i;progress()});
+ const dates=Array.from({length:period},(_,i)=>{const d=new Date();d.setDate(d.getDate()-period+1+i);return day(d)});
+ const all=sessions(chartEx),rows=all.filter(r=>r.date>=dates[0]&&r.date<=dates.at(-1)),a=rows.flatMap(r=>r.sets);
+ $('summaryCards').innerHTML=[['Тренировки',rows.length],['Подходы',positive(a).length],['Повторы',sum(a)]].map(([label,v])=>'<div class="panel"><span class="mini">'+label+'</span><b>'+v.toLocaleString('ru')+'</b></div>').join('');
+ $('plot').innerHTML='<h3>Повторения по дням</h3>'+(rows.length?'<div id="chart"></div><div class="mini" id="chartNote"></div>':'<div class="empty">'+ico('chart')+'<h3>За этот период нет записей</h3><p class="muted">Здесь появится график после сохранения тренировки.</p></div>');
+ if(rows.length){
+  const values=dates.map(d=>sum(rows.filter(r=>r.date===d).flatMap(r=>r.sets)));
+  const peak=Math.max(...values),bestDate=dates[values.indexOf(peak)];
+  $('chartNote').textContent='Лучший день за период · '+dateText(bestDate)+' · '+peak+' повт.';
+  const width=Math.max(254,$('chart').clientWidth),h=width<500?180:230;
+  const left=width<500?36:50,step=(width-left-16)/period;
+  const stride=period===7?(width<500?2:1):Math.ceil((period-1)/(width<500?4:8));
+  const top=Math.max(4,Math.ceil(peak/4)*4);
+  let svg='<svg width="100%" viewBox="0 0 '+width+' '+(h+43)+'" role="img" aria-label="Повторения по дням за '+period+' дней" font-family="Arial" font-size="12" fill="#b9bbc4">';
+  for(let i=0;i<=4;i++){
+   const y=14+h*(1-i/4),val=top*i/4;
+   svg+='<text x="'+(left-6)+'" y="'+(y+4)+'" text-anchor="end">'+(val>=10000?+(val/1000).toFixed(1)+'к':val)+'</text><path d="M'+left+' '+y+'H'+(width-13)+'" stroke="#36373d"/>';
+  }
+  values.forEach((v,i)=>{
+   const x=left+(i+.5)*step,bar=Math.min(48,step*.73),height=v?h*v/top:2;
+   svg+='<rect x="'+(x-bar/2)+'" y="'+(14+h-height)+'" rx="'+Math.min(bar/3,5)+'" width="'+bar+'" height="'+height+'" fill="'+(v?'#ffda24':'#515259')+'"><title>'+dateText(dates[i])+' · '+v+' повт.</title></rect>';
+   if(i===period-1||i%stride===0&&period-1-i>=stride*.65)svg+='<text x="'+x+'" y="'+(h+34)+'" text-anchor="middle">'+dateText(dates[i]).slice(0,5)+'</text>';
+  });
+  $('chart').innerHTML=svg+'</svg>';
+ }
+ const last=all.filter(r=>r.duration).at(-1);
+ $('record').hidden=!last;
+ if(last){
+  const best=all.filter(r=>r.duration===last.duration&&r.sec===last.sec).reduce((a,b)=>sum(a.sets)>sum(b.sets)?a:b);
+  $('record').innerHTML=ico('cup')+'<div><h3>Лучший результат · '+sum(best.sets)+' повт.</h3><p class="mini">За всё время · '+durText(last.duration)+' с интервалом '+len(last.sec)+' · '+dateText(best.date)+'</p></div>';
+ }
+ $('recent').innerHTML=rows.length?'<h3>Тренировки за период</h3>'+rows.reverse().map((r,i)=>'<button class="panel" data-i="'+i+'"><span>'+dateText(r.date)+'<small>'+(r.duration?durText(r.duration)+' · ':'')+'Интервал '+len(r.sec)+'</small></span><b>'+amount(r.sets)+'</b></button>').join(''):'';
+ $('recent').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{month=rows[i].date.slice(0,7);navigate(2);reveal(rows[i].date);view(rows[i].date,chartEx)});
+}
+let resizeId;
+window.addEventListener('resize',()=>{clearTimeout(resizeId);resizeId=setTimeout(()=>{if(page===1)progress()},120)});
+$('help').onclick=()=>show('Как пользоваться','<h3>1. Настрой тренировку</h3><p>Выбери одно упражнение. Кнопка «+» задаёт свой интервал или длительность. Когда время не делится поровну, последний интервал короче. Настройки сохраняются отдельно для каждого упражнения.</p><h3>2. Дождись сигнала</h3><p>Через 5 секунд начни первый подход. Отдыхай до следующего сигнала. В последние три секунды прозвучат короткие предупреждения. Вибрацию можно включить на устройствах с её поддержкой.</p><h3>3. Отметь повторы</h3><p>В режиме «Авто» таймер засчитает цель в конце каждого интервала, даже если ты отошёл. Измени число или пропусти подход, если нужно. В ручном режиме нажимай «Подход выполнен». При остановке раньше времени впиши незавершённый подход самостоятельно.</p><h3>4. Проверь итог</h3><p>Перед сохранением поправь любые подходы. Пустое поле или 0 означает пропуск. Для рекордов сравниваются тренировки с одинаковыми упражнением, интервалом и фактической длительностью. На графике суммируются все повторы за день.</p><h3>5. Сохрани историю</h3><p>Нажми на ячейку журнала для просмотра и правки. В Telegram проверь статус синхронизации под журналом. При открытии в обычном браузере история хранится только в нём. Для переноса скачай копию.</p><p>Оставляй страницу открытой и экран включённым. При блокировке сигналы могут пропасть, а время продолжит идти. Чтобы прерваться, нажми «Пауза».</p>');
+initialized=true;
+connectApp();
+$('tgWait').hidden=true;
+document.body.classList.remove('loading');
+navigate(0);
+})().catch(err=>{
+ document.body.classList.remove('loading');
+ document.getElementById('tgWait').textContent='Таймер не запустился. Закрой и открой приложение заново.';
+ document.getElementById('tgWait').hidden=false;
+ console.error(err);
+});
+</script>
+</body></html>
